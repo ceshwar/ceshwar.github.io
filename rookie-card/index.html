@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Privacy: photos and text stay in the visitor's browser. The only network request allowed is an
      anonymous GoatCounter count (page opened, card downloaded). Replace rookiecard here AND in the script. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob: https://rookiecard.goatcounter.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob: https://rookiecard.goatcounter.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Rookie Card Maker</title>
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2">
+<link rel="shortcut icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <style>
   :root { --navy:#1B2A4A; --cream:#F6F0E1; --line:#CFC5AC; }
   * { box-sizing: border-box; }
@@ -38,6 +43,8 @@
   button { font: inherit; font-weight:700; padding:12px 16px; min-height:44px; border-radius:10px; border:2px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; }
   button.secondary { background:#fff; color:var(--navy); }
   footer { max-width:1200px; margin:0 auto; padding:0 20px 32px; font-size:13px; color:#4A4636; }
+  footer p { margin:4px 0; }
+  footer a { color:var(--navy); }
   @media (max-width:560px) { .cards { grid-template-columns: 1fr; } .two { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -109,7 +116,11 @@
 </section>
 </main>
 
-<footer>Milestone ideas: the CDC's free "Learn the Signs. Act Early." checklists at cdc.gov/actearly.</footer>
+<footer>
+  <p>Milestone ideas: the CDC's free "Learn the Signs. Act Early." checklists at cdc.gov/actearly.</p>
+  <p>Made by <a href="https://eshwarchandrasekharan.com/">Eshwar Chandrasekharan</a> · <a href="https://github.com/ceshwar/ceshwar.github.io/blob/master/rookie-card/index.html">View source on GitHub</a></p>
+  <p>© 2026 Eshwar Chandrasekharan</p>
+</footer>
 
 <script>
 (function () {
