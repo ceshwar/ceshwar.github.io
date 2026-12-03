@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Privacy: this page makes no network requests. Photos and text stay in the visitor's browser. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Rookie Card Maker</title>
+<style>
+  :root { --navy:#1B2A4A; --cream:#F6F0E1; --line:#CFC5AC; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#EFE9DA; color:var(--navy); }
+  header { padding:24px 20px 8px; max-width:1200px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size:32px; }
+  .lede { margin:0; max-width:720px; line-height:1.5; }
+  .privacy { margin:12px 0 0; padding:10px 14px; background:#fff; border:2px solid var(--navy); border-radius:10px; max-width:720px; font-size:14px; line-height:1.45; }
+  main { display:flex; flex-wrap:wrap; gap:24px; padding:16px 20px 40px; max-width:1200px; margin:0 auto; align-items:flex-start; }
+  form { flex: 1 1 380px; min-width:0; background:#fff; border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:16px; }
+  fieldset { border:1px solid var(--line); border-radius:10px; padding:12px 14px 14px; margin:0; display:flex; flex-direction:column; gap:10px; }
+  legend { font-weight:700; padding:0 6px; letter-spacing:.04em; text-transform:uppercase; font-size:13px; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:13px; font-weight:600; }
+  input[type=text], textarea { font: inherit; font-weight:400; font-size:15px; padding:9px 10px; border:1px solid #B9AE92; border-radius:8px; width:100%; color:var(--navy); background:#FFFDF8; }
+  textarea { min-height:96px; resize:vertical; }
+  .two { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; }
+  .row { display:grid; grid-template-columns: minmax(0,0.8fr) minmax(0,1.6fr); gap:8px; }
+  .swatches { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .swatch { width:44px; height:44px; border-radius:50%; border:3px solid #fff; outline:2px solid transparent; cursor:pointer; }
+  .swatch[aria-pressed=true] { outline-color: var(--navy); }
+  .hint { font-size:12px; font-weight:400; color:#5A5340; }
+  .preview { flex: 1 1 520px; min-width:0; display:flex; flex-direction:column; gap:14px; }
+  .cards { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
+  .cards figure { margin:0; display:flex; flex-direction:column; gap:6px; }
+  .cards canvas { width:100%; height:auto; display:block; border-radius:12px; box-shadow: 0 4px 14px rgba(27,42,74,.18); }
+  figcaption { font-size:13px; text-align:center; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; }
+  button { font: inherit; font-weight:700; padding:12px 16px; min-height:44px; border-radius:10px; border:2px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--navy); }
+  footer { max-width:1200px; margin:0 auto; padding:0 20px 32px; font-size:13px; color:#4A4636; }
+  @media (max-width:560px) { .cards { grid-template-columns: 1fr; } .two { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rookie Card Maker</h1>
+  <p class="lede">Make a vintage-style baseball card for your little one. Fill in the fields, add a photo, and download the front and back as images to share with family.</p>
+  <p class="privacy"><strong>Private by design.</strong> Everything happens inside your browser. Your photo and details are never uploaded, saved, or sent anywhere, and this page is set up to block all network requests. Close the tab and it's all gone, so download your card before you leave.</p>
+</header>
+
+<main>
+<form id="f" autocomplete="off" onsubmit="return false">
+  <fieldset>
+    <legend>Player</legend>
+    <label>Name <input type="text" data-k="name" maxlength="40"></label>
+    <div class="two">
+      <label>Age <input type="text" data-k="age" maxlength="30"></label>
+      <label>Series <input type="text" data-k="series" maxlength="24"></label>
+      <label>Team (family name) <input type="text" data-k="team" maxlength="40"></label>
+      <label>Debut (birth date) <input type="text" data-k="debut" maxlength="30"></label>
+      <label>Bats <input type="text" data-k="bats" maxlength="20"></label>
+      <label>Throws <input type="text" data-k="throws" maxlength="20"></label>
+    </div>
+    <label>Photo
+      <input type="file" id="photo" accept="image/*">
+      <span class="hint">Stays on your device. It's cropped to fill the frame.</span>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Card color</legend>
+    <div class="swatches" id="swatches"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Front: headline stats</legend>
+    <div class="row"><input type="text" data-k="s1l" aria-label="Stat 1 label" maxlength="18"><input type="text" data-k="s1v" aria-label="Stat 1 value" maxlength="14"></div>
+    <div class="row"><input type="text" data-k="s2l" aria-label="Stat 2 label" maxlength="18"><input type="text" data-k="s2v" aria-label="Stat 2 value" maxlength="14"></div>
+    <div class="row"><input type="text" data-k="s3l" aria-label="Stat 3 label" maxlength="18"><input type="text" data-k="s3v" aria-label="Stat 3 value" maxlength="14"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Back: season stats</legend>
+    <span class="hint">Leave a row blank to hide it.</span>
+    <div id="rows"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Back: scouting report</legend>
+    <textarea data-k="report" maxlength="420" aria-label="Scouting report"></textarea>
+    <div class="two">
+      <label>Footer note <input type="text" data-k="foot" maxlength="60"></label>
+      <label>Card number <input type="text" data-k="num" maxlength="12"></label>
+    </div>
+  </fieldset>
+</form>
+
+<section class="preview" aria-label="Card preview">
+  <div class="cards">
+    <figure><canvas id="front" width="1200" height="1680" role="img" aria-label="Card front preview"></canvas><figcaption>Front</figcaption></figure>
+    <figure><canvas id="back" width="1200" height="1680" role="img" aria-label="Card back preview"></canvas><figcaption>Back</figcaption></figure>
+  </div>
+  <div class="actions">
+    <button type="button" id="dlFront">Download front</button>
+    <button type="button" id="dlBack">Download back</button>
+    <button type="button" id="dlBoth" class="secondary">Download both sides as one image</button>
+    <button type="button" id="reset" class="secondary">Start over</button>
+  </div>
+</section>
+</main>
+
+<footer>Milestone ideas: the CDC's free "Learn the Signs. Act Early." checklists at cdc.gov/actearly.</footer>
+
+<script>
+(function () {
+  "use strict";
+  var NAVY = "#1B2A4A", CREAM = "#F6F0E1", MUTED = "#4A4636";
+  var SERIF = 'Georgia, "Times New Roman", serif';
+  var COND = '"Arial Narrow", "Helvetica Neue", Arial, sans-serif';
+  var SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  var COLORS = [["Red", "#B3261E"], ["Blue", "#1F5FAD"], ["Green", "#1E7A4C"], ["Purple", "#6B3FA0"], ["Navy", "#1B2A4A"], ["Orange", "#B5530F"]];
+
+  var DEFAULTS = {
+    name: "[BABY'S NAME]", age: "[AGE]", series: "2026 SERIES", team: "[FAMILY NAME]",
+    debut: "[BIRTH DATE]", bats: "TBD", throws: "TBD",
+    s1l: "FIRST WORD", s1v: "[WORD]", s2l: "SLEEP / DAY", s2v: "[HRS]", s3l: "SPECIAL SKILL", s3v: "[SKILL]",
+    rows: [["Sleep", ""], ["Words", ""], ["Understands", ""], ["Hi-fives", ""], ["Standing", ""], ["Stairs", ""], ["Arm", ""]],
+    report: "", foot: "", num: "CARD 001", accent: "#B3261E"
+  };
+  var PH = {
+    rows: ["Hours a day, number of naps", "First words and what they mean", "Things they point to when asked", "Gestures, claps, waves", "Standing, cruising, first steps", "Climbing up and down", "Throwing, reaching, grabbing"],
+    report: "A few lines about your rookie: signature moves, favorite words, what they're working on next."
+  };
+
+  var S = JSON.parse(JSON.stringify(DEFAULTS));
+  var photo = null;
+  var form = document.getElementById("f");
+  var rowsEl = document.getElementById("rows");
+  var front = document.getElementById("front"), back = document.getElementById("back");
+
+  // ---------- form setup ----------
+  function buildRows() {
+    rowsEl.innerHTML = "";
+    S.rows.forEach(function (r, i) {
+      var d = document.createElement("div"); d.className = "row"; d.style.marginBottom = "8px";
+      var a = document.createElement("input"); a.type = "text"; a.maxLength = 16; a.value = r[0];
+      a.setAttribute("aria-label", "Row " + (i + 1) + " category");
+      var b = document.createElement("input"); b.type = "text"; b.maxLength = 70; b.value = r[1];
+      b.placeholder = PH.rows[i] || ""; b.setAttribute("aria-label", "Row " + (i + 1) + " stat");
+      a.addEventListener("input", function () { S.rows[i][0] = a.value; draw(); });
+      b.addEventListener("input", function () { S.rows[i][1] = b.value; draw(); });
+      d.appendChild(a); d.appendChild(b); rowsEl.appendChild(d);
+    });
+  }
+  function fillFields() {
+    form.querySelectorAll("[data-k]").forEach(function (el) {
+      var k = el.getAttribute("data-k");
+      el.value = S[k] || "";
+      if (k === "report") el.placeholder = PH.report;
+      if (k === "foot") el.placeholder = "Optional note";
+    });
+  }
+  form.addEventListener("input", function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute("data-k");
+    if (k) { S[k] = e.target.value; draw(); }
+  });
+
+  var sw = document.getElementById("swatches");
+  COLORS.forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "swatch"; b.style.background = c[1];
+    b.setAttribute("aria-label", c[0]); b.dataset.color = c[1];
+    b.addEventListener("click", function () { S.accent = c[1]; markSwatch(); draw(); });
+    sw.appendChild(b);
+  });
+  function markSwatch() {
+    sw.querySelectorAll(".swatch").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.color === S.accent)); });
+  }
+
+  document.getElementById("photo").addEventListener("change", function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () { photo = img; draw(); };
+    img.src = url;
+  });
+
+  // ---------- drawing helpers ----------
+  function rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function setLS(c, em, size) { if ("letterSpacing" in c) c.letterSpacing = (em * size).toFixed(1) + "px"; }
+  function fit(c, text, maxW, font, start, min) {
+    var s = start;
+    while (s > min) { c.font = font(s); if (c.measureText(text).width <= maxW) break; s -= 1; }
+    c.font = font(s); return s;
+  }
+  function wrap(c, text, maxW) {
+    var words = String(text).split(/\s+/).filter(Boolean), lines = [], cur = "";
+    words.forEach(function (w) {
+      var t = cur ? cur + " " + w : w;
+      if (c.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; }
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function frame(c) {
+    c.clearRect(0, 0, 600, 840);
+    c.fillStyle = S.accent; rr(c, 0, 0, 600, 840, 22); c.fill();
+    c.fillStyle = CREAM; rr(c, 18, 18, 564, 804, 14); c.fill();
+  }
+  function val(k) { return (S[k] || "").trim(); }
+
+  // ---------- front ----------
+  function drawFront() {
+    var c = front.getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); frame(c);
+    var x = 38, w = 524;
+    c.textBaseline = "middle";
+    // badge
+    c.font = "700 15px " + COND; setLS(c, 0.14, 15);
+    var bt = "ROOKIE CARD", bw = c.measureText(bt).width + 24;
+    c.fillStyle = NAVY; rr(c, x, 38, bw, 30, 6); c.fill();
+    c.fillStyle = CREAM; c.textAlign = "left"; c.fillText(bt, x + 12, 53);
+    c.fillStyle = NAVY; c.textAlign = "right"; c.font = "600 15px " + COND; c.fillText(val("series").toUpperCase(), x + w, 53);
+    setLS(c, 0, 1); c.textAlign = "left";
+
+    // stat boxes
+    var sy = 726, sh = 76, bw3 = (w - 20) / 3;
+    [["s1l", "s1v"], ["s2l", "s2v"], ["s3l", "s3v"]].forEach(function (p, i) {
+      var bx = x + i * (bw3 + 10);
+      c.strokeStyle = NAVY; c.lineWidth = 2; rr(c, bx + 1, sy + 1, bw3 - 2, sh - 2, 8); c.stroke();
+      c.fillStyle = MUTED; c.font = "600 13px " + COND; setLS(c, 0.12, 13);
+      c.fillText(val(p[0]).toUpperCase(), bx + 12, sy + 22, bw3 - 24); setLS(c, 0, 1);
+      c.fillStyle = NAVY; fit(c, val(p[1]).toUpperCase(), bw3 - 24, function (s) { return "700 " + s + "px " + SERIF; }, 26, 14);
+      c.fillText(val(p[1]).toUpperCase(), bx + 12, sy + 50);
+    });
+
+    // name banner
+    var by = 608, bh = 104;
+    c.fillStyle = S.accent; rr(c, x, by, w, bh, 10); c.fill();
+    c.fillStyle = "#FFFFFF";
+    var nm = val("name").toUpperCase();
+    fit(c, nm, w - 36, function (s) { return "700 " + s + "px " + SERIF; }, 46, 22);
+    c.fillText(nm, x + 18, by + 40);
+    var sub = ["ROOKIE", val("age") ? "AGE " + val("age").toUpperCase() : "", val("throws") ? "THROWS: " + val("throws").toUpperCase() : ""].filter(Boolean).join("  ·  ");
+    fit(c, sub, w - 36, function (s) { return "600 " + s + "px " + COND; }, 17, 11);
+    c.fillText(sub, x + 18, by + 80);
+
+    // photo
+    var py = 82, ph = by - 14 - py;
+    c.save(); rr(c, x, py, w, ph, 10); c.clip();
+    if (photo) {
+      var r = Math.max(w / photo.width, ph / photo.height), dw = photo.width * r, dh = photo.height * r;
+      c.drawImage(photo, x + (w - dw) / 2, py + (ph - dh) / 2, dw, dh);
+    } else {
+      c.fillStyle = "#E6DDC6"; c.fillRect(x, py, w, ph);
+      var cx = x + w / 2, cy = py + ph / 2 - 14;
+      c.strokeStyle = "#5A5340"; c.lineWidth = 3; c.lineJoin = "round";
+      rr(c, cx - 36, cy - 22, 72, 50, 6); c.stroke();
+      c.beginPath(); c.moveTo(cx - 14, cy - 22); c.lineTo(cx - 8, cy - 32); c.lineTo(cx + 8, cy - 32); c.lineTo(cx + 14, cy - 22); c.stroke();
+      c.beginPath(); c.arc(cx, cy + 3, 13, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = "#5A5340"; c.textAlign = "center"; c.font = "600 18px " + COND; setLS(c, 0.1, 18);
+      c.fillText("[ADD PHOTO]", cx, cy + 56); setLS(c, 0, 1); c.textAlign = "left";
+    }
+    c.restore();
+    c.strokeStyle = NAVY; c.lineWidth = 3; rr(c, x + 1.5, py + 1.5, w - 3, ph - 3, 10); c.stroke();
+  }
+
+  // ---------- back ----------
+  function layoutBack(c, k) {
+    // returns total height used at scale k, and draws when c.__draw is true
+    var x = 42, w = 516, y = 40, draw = c.__draw;
+    c.textBaseline = "alphabetic"; c.textAlign = "left";
+
+    // header
+    c.font = "700 15px " + COND; setLS(c, 0.12, 15);
+    var badge = "ROOKIE", bw = c.measureText(badge).width + 20;
+    setLS(c, 0, 1);
+    var nm = val("name").toUpperCase();
+    fit(c, nm, w - bw - 16, function (s) { return "700 " + s + "px " + SERIF; }, 32, 18);
+    if (draw) {
+      c.fillStyle = NAVY; c.fillText(nm, x, y + 30);
+      c.fillStyle = S.accent; rr(c, x + w - bw, y + 6, bw, 28, 6); c.fill();
+      c.fillStyle = "#FFFFFF"; c.font = "700 15px " + COND; setLS(c, 0.12, 15); c.fillText(badge, x + w - bw + 10, y + 26); setLS(c, 0, 1);
+    }
+    y += 46;
+    var info = [["TEAM", val("team")], ["DEBUT", val("debut")], ["BATS", val("bats")], ["THROWS", val("throws")]]
+      .filter(function (p) { return p[1]; }).map(function (p) { return p[0] + ": " + p[1].toUpperCase(); }).join("  ·  ");
+    c.font = "600 " + (14 * k) + "px " + COND;
+    var il = wrap(c, info, w);
+    il.forEach(function (l) { if (draw) { c.fillStyle = MUTED; c.fillText(l, x, y + 14 * k); } y += 19 * k; });
+    y += 8;
+    if (draw) { c.fillStyle = NAVY; c.fillRect(x, y, w, 3); }
+    y += 3 + 16;
+
+    // stats table
+    var rows = S.rows.filter(function (r) { return r[0].trim() || r[1].trim(); });
+    if (rows.length) {
+      if (draw) { c.fillStyle = NAVY; c.font = "700 17px " + COND; setLS(c, 0.14, 17); c.fillText("SEASON STATS", x, y + 16); setLS(c, 0, 1); }
+      y += 26;
+      var ty = y, lw = 150, vw = w - lw - 24, fs = 13.5 * k, lh = 18 * k;
+      if (draw) { c.fillStyle = NAVY; c.fillRect(x, y, w, 30); c.fillStyle = CREAM; c.font = "600 13px " + COND; setLS(c, 0.1, 13); c.fillText("CATEGORY", x + 12, y + 20); c.fillText("STAT LINE", x + lw + 12, y + 20); setLS(c, 0, 1); }
+      y += 30;
+      rows.forEach(function (r, i) {
+        c.font = "400 " + fs + "px " + SANS;
+        var lines = wrap(c, r[1].trim() || "-", vw);
+        var h = Math.max(lines.length, 1) * lh + 14;
+        if (draw) {
+          if (i % 2 === 1) { c.fillStyle = "#EFE7D3"; c.fillRect(x, y, w, h); }
+          c.fillStyle = "#CFC5AC"; c.fillRect(x, y, w, 1);
+          c.fillStyle = NAVY; c.font = "700 " + fs + "px " + SANS; c.fillText(r[0].trim(), x + 12, y + 7 + fs, lw - 20);
+          c.font = "400 " + fs + "px " + SANS;
+          lines.forEach(function (l, j) { c.fillText(l, x + lw + 12, y + 7 + fs + j * lh); });
+        }
+        y += h;
+      });
+      if (draw) { c.strokeStyle = NAVY; c.lineWidth = 2; rr(c, x + 1, ty + 1, w - 2, y - ty - 2, 8); c.stroke(); }
+      y += 18;
+    }
+
+    // scouting report
+    var rep = val("report");
+    if (rep) {
+      if (draw) { c.fillStyle = NAVY; c.font = "700 17px " + COND; setLS(c, 0.14, 17); c.fillText("SCOUTING REPORT", x, y + 16); setLS(c, 0, 1); }
+      y += 28;
+      c.font = "400 " + (14.5 * k) + "px " + SANS;
+      wrap(c, rep, w).forEach(function (l) { if (draw) { c.fillStyle = NAVY; c.fillText(l, x, y + 14.5 * k); } y += 21.5 * k; });
+    }
+    return y;
+  }
+  function drawBack() {
+    var c = back.getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); frame(c);
+    var limit = 760, k = 1;
+    c.__draw = false;
+    while (k > 0.7 && layoutBack(c, k) > limit) k -= 0.05;
+    c.__draw = true; layoutBack(c, k);
+    // footer
+    var x = 42, w = 516, fy = 790;
+    c.fillStyle = NAVY; c.fillRect(x, fy - 20, w, 2);
+    c.fillStyle = MUTED; c.font = "400 11.5px " + SANS; c.textAlign = "left";
+    c.fillText(val("foot"), x, fy, w - 110);
+    c.textAlign = "right"; c.font = "600 12px " + COND; setLS(c, 0.1, 12);
+    c.fillText(val("num").toUpperCase(), x + w, fy); setLS(c, 0, 1); c.textAlign = "left";
+  }
+
+  function draw() { drawFront(); drawBack(); }
+
+  // ---------- downloads ----------
+  function slug() { return (val("name").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "rookie").toLowerCase(); }
+  function save(canvas, name) {
+    canvas.toBlob(function (b) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    }, "image/png");
+  }
+  document.getElementById("dlFront").addEventListener("click", function () { save(front, slug() + "-card-front.png"); });
+  document.getElementById("dlBack").addEventListener("click", function () { save(back, slug() + "-card-back.png"); });
+  document.getElementById("dlBoth").addEventListener("click", function () {
+    var cv = document.createElement("canvas"); cv.width = 2480; cv.height = 1760;
+    var c = cv.getContext("2d"); c.fillStyle = "#EFE9DA"; c.fillRect(0, 0, cv.width, cv.height);
+    c.drawImage(front, 40, 40); c.drawImage(back, 1240, 40);
+    save(cv, slug() + "-card.png");
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (!window.confirm("Clear everything and start over?")) return;
+    S = JSON.parse(JSON.stringify(DEFAULTS)); photo = null;
+    document.getElementById("photo").value = "";
+    fillFields(); buildRows(); markSwatch(); draw();
+  });
+
+  fillFields(); buildRows(); markSwatch(); draw();
+})();
+</script>
+</body>
+</html>
