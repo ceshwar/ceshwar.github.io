@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Privacy: this page makes no network requests. Photos and text stay in the visitor's browser. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<!-- Privacy: photos and text stay in the visitor's browser. The only network request allowed is an
+     anonymous GoatCounter count (page opened, card downloaded). Replace rookiecard here AND in the script. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob: https://rookiecard.goatcounter.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Rookie Card Maker</title>
 <style>
@@ -44,7 +45,7 @@
 <header>
   <h1>Rookie Card Maker</h1>
   <p class="lede">Make a vintage-style baseball card for your little one. Fill in the fields, add a photo, and download the front and back as images to share with family.</p>
-  <p class="privacy"><strong>Private by design.</strong> Everything happens inside your browser. Your photo and details are never uploaded, saved, or sent anywhere, and this page is set up to block all network requests. Close the tab and it's all gone, so download your card before you leave.</p>
+  <p class="privacy"><strong>Private by design.</strong> Your card is made entirely inside your browser. Your photo and the details you type are never uploaded, saved, or sent anywhere. The page only sends an anonymous count when it's opened and when a card is downloaded, using GoatCounter (no cookies), so we can see how many people use it. Close the tab and your card is gone, so download it before you leave.</p>
 </header>
 
 <main>
@@ -355,9 +356,23 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     }, "image/png");
   }
-  document.getElementById("dlFront").addEventListener("click", function () { save(front, slug() + "-card-front.png"); });
-  document.getElementById("dlBack").addEventListener("click", function () { save(back, slug() + "-card-back.png"); });
+  // ---------- anonymous counts (GoatCounter pixel) ----------
+  // Sends only a page path or event name. Never sends anything typed or uploaded.
+  var COUNTER = "https://rookiecard.goatcounter.com/count";
+  var counted = false;
+  function ping(path, title, isEvent) {
+    if (COUNTER.indexOf("YOUR" + "CODE") !== -1) return; // placeholder not replaced yet: send nothing
+    try {
+      new Image().src = COUNTER + "?p=" + encodeURIComponent(path) + "&t=" + encodeURIComponent(title) +
+        (isEvent ? "&e=true" : "") + "&rnd=" + Math.random().toString(36).slice(2);
+    } catch (e) {}
+  }
+  function countCard() { if (!counted) { counted = true; ping("card-downloaded", "Card downloaded", true); } }
+
+  document.getElementById("dlFront").addEventListener("click", function () { countCard(); save(front, slug() + "-card-front.png"); });
+  document.getElementById("dlBack").addEventListener("click", function () { countCard(); save(back, slug() + "-card-back.png"); });
   document.getElementById("dlBoth").addEventListener("click", function () {
+    countCard();
     var cv = document.createElement("canvas"); cv.width = 2480; cv.height = 1760;
     var c = cv.getContext("2d"); c.fillStyle = "#EFE9DA"; c.fillRect(0, 0, cv.width, cv.height);
     c.drawImage(front, 40, 40); c.drawImage(back, 1240, 40);
@@ -371,6 +386,7 @@
   });
 
   fillFields(); buildRows(); markSwatch(); draw();
+  ping("/rookie-card/", "Rookie Card Maker", false);
 })();
 </script>
 </body>
